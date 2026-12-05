@@ -349,7 +349,7 @@
         renderer.setSize(window.innerWidth, window.innerHeight);
         renderer.setClearColor(0x05030e, 1);
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 0.6;
+        renderer.toneMappingExposure = 0.78;
         renderer.domElement.className = "webgl";
         sceneEl.insertBefore(renderer.domElement, sceneEl.firstChild);
 
@@ -364,16 +364,16 @@
           scene.environment = pmrem.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
         } catch (err) { /* metals still shaded by lights */ }
 
-        scene.add(new THREE.HemisphereLight(0xd9a7c8, 0x180f24, 0.34));
-        var moonLight = new THREE.DirectionalLight(0xe6c3da, 0.46);
+        scene.add(new THREE.HemisphereLight(0xd9a7c8, 0x180f24, 0.44));
+        var moonLight = new THREE.DirectionalLight(0xe6c3da, 0.58);
         moonLight.position.set(7, 12, 5);
         scene.add(moonLight);
         var starLight = new THREE.PointLight(0xffd9a8, 9, 26, 1.6);
-        starLight.position.set(0, 9.6, 0);
+        starLight.position.set(0, 8.2, 0);
         scene.add(starLight);
 
         /* ================= Helpers ================= */
-        var TREE_H = 9, BASE_R = 3.1;
+        var TREE_H = 7.6, BASE_R = 3.3;
         function treeRadiusAt(y) {
           var t = Math.min(Math.max(y / TREE_H, 0), 1);
           var base = BASE_R * Math.pow(1 - t, 0.88);
@@ -433,7 +433,7 @@
           "  float d = length(uv);",
           "  float a = smoothstep(0.5, 0.04, d);",
           "  a *= a;",
-          "  gl_FragColor = vec4(vColor, a * (0.35 + 0.65 * vTw) * 0.42);",
+          "  gl_FragColor = vec4(vColor, a * (0.35 + 0.65 * vTw) * 0.52);",
           "}"
         ].join("\n");
         var morphUniforms = {
@@ -456,16 +456,16 @@
           var th = Math.random() * Math.PI * 2;
           var s = Math.sqrt(1 - u * u);
           var r = 7.6 * Math.cbrt(Math.random());
-          out.push(s * Math.cos(th) * r, 4.5 + u * r * 0.72, s * Math.sin(th) * r);
+          out.push(s * Math.cos(th) * r, 3.9 + u * r * 0.72, s * Math.sin(th) * r);
         }
         function heartPoint(out) {
           var t = Math.random() * Math.PI * 2;
           var fill = Math.sqrt(Math.random());
           var hx = 16 * Math.pow(Math.sin(t), 3);
           var hy = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
-          var s = 0.235;
+          var s = 0.225;
           out.push(hx * fill * s,
-                   4.08 + (hy + 2) * fill * s,
+                   3.85 + (hy + 2) * fill * s,
                    (Math.random() - 0.5) * (2.0 - fill * 0.9));
         }
 
@@ -489,7 +489,7 @@
                      Math.sin(ang) * rr + (Math.random() - 0.5) * 0.05);
             scatterTarget(scat);
             heartPoint(hrt);
-            var r = Math.random(), cr, cg, cb, bright = 0.27 + Math.random() * 0.18;
+            var r = Math.random(), cr, cg, cb, bright = 0.34 + Math.random() * 0.2;
             if (r < 0.52) { cr = 1.0; cg = 0.74; cb = 0.84; }
             else if (r < 0.78) { cr = 0.97; cg = 0.56; cb = 0.73; }
             else if (r < 0.89) { cr = 1.0; cg = 0.87; cb = 0.91; }
@@ -499,7 +499,7 @@
             var size = 3.0 + Math.random() * 3.0;
             if (Math.random() < 0.055) {
               size = 6.5 + Math.random() * 3.5;
-              col[i * 3] = 0.82; col[i * 3 + 1] = 0.7; col[i * 3 + 2] = 0.78;
+              col[i * 3] = 0.95; col[i * 3 + 1] = 0.82; col[i * 3 + 2] = 0.9;
             }
             siz.push(size);
             pha.push(Math.random());
@@ -520,15 +520,15 @@
         /* luminous core so the tree reads as a solid body of light */
         var coreSprite = new THREE.Sprite(new THREE.SpriteMaterial({
           map: makeDotTexture(128, "rgba(255,175,210,.8)", "rgba(240,130,180,.25)"),
-          transparent: true, opacity: 0.035, depthWrite: false, blending: THREE.AdditiveBlending
+          transparent: true, opacity: 0.05, depthWrite: false, blending: THREE.AdditiveBlending
         }));
-        coreSprite.scale.set(10.5, 12.5, 1);
-        coreSprite.position.set(0, 4.3, 0);
+        coreSprite.scale.set(10.5, 10.5, 1);
+        coreSprite.position.set(0, 3.7, 0);
         treeGroup.add(coreSprite);
 
         /* ================= Spiral light ribbon ================= */
         function helixPoint(s) {
-          var y = 0.35 + s * 8.2;
+          var y = 0.35 + s * (TREE_H - 0.9);
           var ang = s * Math.PI * 2 * 5.5 + 0.8;
           var r = treeRadiusAt(y) + 0.15;
           return new THREE.Vector3(Math.cos(ang) * r, y, Math.sin(ang) * r);
@@ -538,9 +538,9 @@
           var pts = [];
           for (var i = 0; i <= 220; i++) pts.push(helixPoint(i / 220));
           var curve = new THREE.CatmullRomCurve3(pts);
-          var tubeMat = new THREE.MeshBasicMaterial({ color: 0xffc9de, transparent: true, opacity: 0.24, blending: THREE.AdditiveBlending, depthWrite: false });
-          var haloMat = new THREE.MeshBasicMaterial({ color: 0xf78fb8, transparent: true, opacity: 0.045, blending: THREE.AdditiveBlending, depthWrite: false });
-          ribbonMats.push({ mat: tubeMat, base: 0.24 }, { mat: haloMat, base: 0.045 });
+          var tubeMat = new THREE.MeshBasicMaterial({ color: 0xffc9de, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false });
+          var haloMat = new THREE.MeshBasicMaterial({ color: 0xf78fb8, transparent: true, opacity: 0.06, blending: THREE.AdditiveBlending, depthWrite: false });
+          ribbonMats.push({ mat: tubeMat, base: 0.3 }, { mat: haloMat, base: 0.06 });
           treeGroup.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 320, 0.021, 6, false), tubeMat));
           treeGroup.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 320, 0.055, 6, false), haloMat));
 
@@ -551,7 +551,7 @@
             pos.push(p.x + (Math.random() - 0.5) * 0.09, p.y + (Math.random() - 0.5) * 0.09, p.z + (Math.random() - 0.5) * 0.09);
             scatterTarget(scat);
             heartPoint(hrt);
-            var b = 0.32 + Math.random() * 0.16;
+            var b = 0.4 + Math.random() * 0.18;
             col.push(1.0 * b, 0.78 * b, 0.87 * b);
             siz.push(3.6 + Math.random() * 2.6);
             pha.push(Math.random());
@@ -582,9 +582,9 @@
         }
         var starMesh = new THREE.Mesh(
           new THREE.ExtrudeGeometry(starShape(0.55, 0.235, 5), { depth: 0.16, bevelEnabled: true, bevelThickness: 0.035, bevelSize: 0.035, bevelSegments: 2 }),
-          new THREE.MeshStandardMaterial({ color: 0xffd9a8, emissive: 0xffc98a, emissiveIntensity: 0.38, metalness: 0.65, roughness: 0.3, envMapIntensity: 0.8 })
+          new THREE.MeshStandardMaterial({ color: 0xffd9a8, emissive: 0xffc98a, emissiveIntensity: 0.55, metalness: 0.65, roughness: 0.3, envMapIntensity: 0.8 })
         );
-        starMesh.position.set(0, 9.62, -0.08);
+        starMesh.position.set(0, 8.24, -0.08);
         treeGroup.add(starMesh);
 
         function makeStarburstTexture() {
@@ -622,35 +622,65 @@
           return new THREE.CanvasTexture(c);
         }
         var starBurst = new THREE.Sprite(new THREE.SpriteMaterial({
-          map: makeStarburstTexture(), transparent: true, opacity: 0.24,
+          map: makeStarburstTexture(), transparent: true, opacity: 0.3,
           depthWrite: false, blending: THREE.AdditiveBlending
         }));
         starBurst.scale.set(4.2, 4.2, 1);
-        starBurst.position.set(0, 9.62, 0);
+        starBurst.position.set(0, 8.24, 0);
         treeGroup.add(starBurst);
 
         /* ================= Ornaments: gold bells + baubles ================= */
         var goldMat = new THREE.MeshStandardMaterial({ color: 0xd9a83f, metalness: 1.0, roughness: 0.3, envMapIntensity: 1.15 });
-        var redMat = new THREE.MeshStandardMaterial({ color: 0xc23a5e, metalness: 0.55, roughness: 0.28, envMapIntensity: 0.9 });
+        var bellMat = new THREE.MeshPhysicalMaterial({
+          color: 0xe8ba52, metalness: 1.0, roughness: 0.17,
+          clearcoat: 0.55, clearcoatRoughness: 0.28, envMapIntensity: 1.55
+        });
+        var bellDarkMat = new THREE.MeshStandardMaterial({ color: 0x54401a, metalness: 0.95, roughness: 0.42, envMapIntensity: 0.8 });
+        var bellInnerMat = new THREE.MeshStandardMaterial({ color: 0x201304, metalness: 0.35, roughness: 0.92, side: THREE.DoubleSide });
+        var redMat = new THREE.MeshStandardMaterial({ color: 0xc23a5e, metalness: 0.55, roughness: 0.24, envMapIntensity: 1.0 });
         var ornamentMeshes = [];
         (function buildOrnaments() {
+          /* classic sleigh-bell silhouette: domed crown, waist groove, flared skirt, hollow mouth */
           var bellProfile = [
-            [0.0, 0.36], [0.045, 0.352], [0.052, 0.31], [0.078, 0.265], [0.098, 0.205],
-            [0.118, 0.135], [0.163, 0.058], [0.19, 0.022], [0.194, 0.0], [0.176, -0.006]
+            [0.0, 0.40], [0.055, 0.398], [0.085, 0.386], [0.105, 0.356], [0.118, 0.316],
+            [0.126, 0.272], [0.121, 0.246], [0.128, 0.226], [0.146, 0.186], [0.169, 0.132],
+            [0.197, 0.072], [0.217, 0.03], [0.223, 0.002], [0.215, -0.012], [0.197, -0.014], [0.189, 0.0]
           ].map(function (p) { return new THREE.Vector2(p[0], p[1]); });
-          var bellGeo = new THREE.LatheGeometry(bellProfile, 22);
-          var clapperGeo = new THREE.SphereGeometry(0.045, 10, 8);
-          var bellSpots = [[1.35, 0.6], [2.5, 2.4], [3.7, 4.4], [4.9, 1.2], [5.9, 3.6], [6.8, 5.5], [2.1, 5.9], [4.3, 0.1], [5.5, 5.9], [7.4, 2.9], [3.1, 3.3], [6.3, 0.4]];
-          bellSpots.forEach(function (spot) {
-            var y = spot[0], ang = spot[1];
-            var r = treeRadiusAt(y) + 0.05;
-            var bell = new THREE.Mesh(bellGeo, goldMat);
-            bell.position.set(Math.cos(ang) * r, y - 0.36, Math.sin(ang) * r);
-            bell.rotation.z = (Math.random() - 0.5) * 0.16;
-            bell.rotation.x = (Math.random() - 0.5) * 0.16;
-            var clap = new THREE.Mesh(clapperGeo, goldMat);
-            clap.position.y = -0.01;
+          var bellGeo = new THREE.LatheGeometry(bellProfile, 42);
+          var loopGeo = new THREE.TorusGeometry(0.052, 0.016, 10, 26);
+          var grooveGeo = new THREE.TorusGeometry(0.129, 0.0075, 8, 42);
+          var mouthGeo = new THREE.CircleGeometry(0.186, 30);
+          var clapperGeo = new THREE.SphereGeometry(0.052, 14, 10);
+          function makeBell() {
+            var bell = new THREE.Group();
+            bell.add(new THREE.Mesh(bellGeo, bellMat));
+            var loop = new THREE.Mesh(loopGeo, bellMat);
+            loop.position.y = 0.438;
+            bell.add(loop);
+            var groove = new THREE.Mesh(grooveGeo, bellDarkMat);
+            groove.rotation.x = Math.PI / 2;
+            groove.position.y = 0.236;
+            bell.add(groove);
+            var mouth = new THREE.Mesh(mouthGeo, bellInnerMat);
+            mouth.rotation.x = Math.PI / 2;
+            mouth.position.y = 0.004;
+            bell.add(mouth);
+            var clap = new THREE.Mesh(clapperGeo, bellDarkMat);
+            clap.position.y = -0.03;
             bell.add(clap);
+            return bell;
+          }
+          var bellSpots = [[0.06, 0.6], [0.2, 2.4], [0.36, 4.4], [0.52, 1.2], [0.66, 3.6], [0.8, 5.5], [0.28, 5.9], [0.44, 0.1], [0.6, 5.9], [0.88, 2.9], [0.3, 3.3], [0.72, 0.4]];
+          bellSpots.forEach(function (spot) {
+            var y = 0.95 + spot[0] * (TREE_H - 1.9);
+            var ang = spot[1];
+            var r = treeRadiusAt(y) + 0.06;
+            var bell = makeBell();
+            bell.position.set(Math.cos(ang) * r, y - 0.44, Math.sin(ang) * r);
+            bell.rotation.z = (Math.random() - 0.5) * 0.14;
+            bell.rotation.x = (Math.random() - 0.5) * 0.14;
+            var sc = 0.92 + Math.random() * 0.25;
+            bell.scale.set(sc, sc, sc);
             treeGroup.add(bell);
             ornamentMeshes.push(bell);
           });
@@ -658,7 +688,7 @@
             var inst = new THREE.InstancedMesh(new THREE.SphereGeometry(0.088, 18, 12), mat, count);
             var m = new THREE.Matrix4();
             for (var i = 0; i < count; i++) {
-              var y = 0.7 + ((i * 0.618 + seed) % 1) * 7.6;
+              var y = 0.7 + ((i * 0.618 + seed) % 1) * (TREE_H - 1.6);
               var a = i * 2.39996 + seed * 3;
               var r = treeRadiusAt(y) + 0.04;
               m.makeTranslation(Math.cos(a) * r, y, Math.sin(a) * r);
@@ -711,7 +741,7 @@
               "  float glow = exp(-d * 3.4) * 0.55;",
               "  float a = (rings * 0.5 + glow) * smoothstep(1.0, 0.9, d);",
               "  vec3 col = mix(vec3(0.80, 0.38, 0.58), vec3(1.0, 0.72, 0.84), rings);",
-              "  gl_FragColor = vec4(col, a * 0.21);",
+              "  gl_FragColor = vec4(col, a * 0.27);",
               "}"
             ].join("\n"),
             transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
@@ -768,47 +798,7 @@
         /* ================= Aurora sky, ridge, moon, stars ================= */
         var auroraUniforms = { uTime: { value: 0 } };
         (function buildSky() {
-          var auroraMat = new THREE.ShaderMaterial({
-            uniforms: auroraUniforms,
-            vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-            fragmentShader: [
-              "precision highp float;",
-              "varying vec2 vUv;",
-              "uniform float uTime;",
-              "float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }",
-              "float noise(vec2 p){ vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);",
-              "  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }",
-              "float fbm(vec2 p){ float v = 0.0; float a = 0.5; for(int i = 0; i < 5; i++){ v += a * noise(p); p *= 2.03; a *= 0.55; } return v; }",
-              "void main() {",
-              "  vec2 uv = vUv;",
-              "  float t = uTime * 0.016;",
-              "  vec3 col = vec3(0.0);",
-              "  float c1 = 0.60 + 0.16 * sin(uv.x * 4.0 + t * 1.7) + 0.08 * sin(uv.x * 9.0 - t);",
-              "  float d1 = abs(uv.y - c1);",
-              "  float n1 = fbm(vec2(uv.x * 5.0 + t * 2.0, uv.y * 2.0 - t));",
-              "  float rays1 = 0.72 + 0.28 * sin(uv.x * 130.0 + n1 * 16.0);",
-              "  float i1 = smoothstep(0.36, 0.0, d1) * (0.3 + 0.9 * n1) * rays1;",
-              "  col += vec3(0.98, 0.52, 0.72) * i1 * 0.65;",
-              "  float c2 = 0.79 + 0.12 * sin(uv.x * 3.0 - t * 1.3 + 2.0);",
-              "  float d2 = abs(uv.y - c2);",
-              "  float n2 = fbm(vec2(uv.x * 4.0 - t * 1.5, uv.y * 3.0 + 4.7));",
-              "  float i2 = smoothstep(0.30, 0.0, d2) * (0.28 + 0.85 * n2);",
-              "  col += mix(vec3(0.44, 0.26, 0.95), vec3(0.95, 0.30, 0.74), uv.x) * i2;",
-              "  float c3 = 0.38 + 0.10 * sin(uv.x * 5.0 + t + 4.0);",
-              "  float d3 = abs(uv.y - c3);",
-              "  float i3 = smoothstep(0.26, 0.0, d3) * (0.22 + 0.7 * fbm(vec2(uv.x * 6.0 + 9.0, uv.y * 2.0)));",
-              "  col += vec3(0.55, 0.32, 0.85) * i3 * 0.65;",
-              "  float a = clamp(i1 + i2 + i3, 0.0, 1.0);",
-              "  a *= smoothstep(0.0, 0.14, uv.x) * smoothstep(1.0, 0.86, uv.x);",
-              "  a *= smoothstep(0.0, 0.08, uv.y) * smoothstep(1.0, 0.92, uv.y);",
-              "  gl_FragColor = vec4(col, a * 0.14);",
-              "}"
-            ].join("\n"),
-            transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false
-          });
-          var aurora = new THREE.Mesh(new THREE.PlaneGeometry(120, 32), auroraMat);
-          aurora.position.set(0, 14.5, -36);
-          scene.add(aurora);
+          /* deep starry sky: dense star field below, no aurora wash */
 
           var mc = document.createElement("canvas");
           mc.width = 1024; mc.height = 256;
@@ -853,14 +843,14 @@
           moon.position.set(26, 17.5, -38);
           scene.add(moon);
 
-          var COUNT = 550;
+          var COUNT = 1500;
           var pos = [], col = [], siz = [], pha = [];
           for (var i = 0; i < COUNT; i++) {
             var u = Math.random() * 0.85 + 0.08;
             var th = Math.random() * Math.PI * 2;
             var s2 = Math.sqrt(1 - u * u);
             pos.push(s2 * Math.cos(th) * 70, u * 70 - 6, -Math.abs(s2 * Math.sin(th)) * 70 - 8);
-            var b = 0.22 + Math.random() * 0.45;
+            var b = 0.3 + Math.random() * 0.55;
             col.push(1.0 * b, 0.88 * b, 0.94 * b);
             siz.push(4 + Math.random() * 7);
             pha.push(Math.random());
@@ -895,6 +885,27 @@
           var stars = new THREE.Points(geo, mat);
           stars.frustumCulled = false;
           scene.add(stars);
+
+          /* milky way: a faint diagonal band of tiny stars */
+          var MW = 900;
+          var mpos = [], mcol = [], msiz = [], mpha = [];
+          for (var j2 = 0; j2 < MW; j2++) {
+            var tt = Math.random() * 2 - 1;
+            var spread = (Math.random() + Math.random() + Math.random() - 1.5) * 7;
+            mpos.push(tt * 62, 25 + tt * 15 + spread, -52 + Math.abs(spread) * 0.4);
+            var mb = 0.1 + Math.random() * 0.22;
+            mcol.push(0.92 * mb, 0.95 * mb, 1.0 * mb);
+            msiz.push(1.6 + Math.random() * 2.2);
+            mpha.push(Math.random());
+          }
+          var mgeo = new THREE.BufferGeometry();
+          mgeo.setAttribute("position", new THREE.Float32BufferAttribute(mpos, 3));
+          mgeo.setAttribute("aColor", new THREE.Float32BufferAttribute(mcol, 3));
+          mgeo.setAttribute("aSize", new THREE.Float32BufferAttribute(msiz, 1));
+          mgeo.setAttribute("aPhase", new THREE.Float32BufferAttribute(mpha, 1));
+          var milkyWay = new THREE.Points(mgeo, mat);
+          milkyWay.frustumCulled = false;
+          scene.add(milkyWay);
         })();
 
         /* ================= Snow ================= */
@@ -951,31 +962,76 @@
         var snowOn = !reduced;
         snowPoints.visible = snowOn;
 
+        /* ================= Shooting stars (random, with trails) ================= */
+        var meteors = [];
+        var nextMeteorAt = 3.5;
+        var meteorTex = (function () {
+          var c = document.createElement("canvas");
+          c.width = 256; c.height = 16;
+          var g = c.getContext("2d");
+          var grad = g.createLinearGradient(0, 0, 256, 0);
+          grad.addColorStop(0, "rgba(255,255,255,0)");
+          grad.addColorStop(0.55, "rgba(190,215,255,.26)");
+          grad.addColorStop(0.88, "rgba(255,255,255,.85)");
+          grad.addColorStop(1, "rgba(255,255,255,1)");
+          g.fillStyle = grad;
+          g.fillRect(0, 0, 256, 16);
+          var vg = g.createLinearGradient(0, 0, 0, 16);
+          vg.addColorStop(0, "rgba(0,0,0,1)");
+          vg.addColorStop(0.5, "rgba(0,0,0,0)");
+          vg.addColorStop(1, "rgba(0,0,0,1)");
+          g.globalCompositeOperation = "destination-out";
+          g.fillStyle = vg;
+          g.fillRect(0, 0, 256, 16);
+          return new THREE.CanvasTexture(c);
+        })();
+        function spawnMeteor() {
+          var dir = Math.random() < 0.5 ? 1 : -1;
+          var speed = 15 + Math.random() * 9;
+          var vx = dir * speed;
+          var vy = -(6 + Math.random() * 4.5);
+          var len = 3.4 + Math.random() * 2.4;
+          var mesh = new THREE.Mesh(
+            new THREE.PlaneGeometry(len, 0.16),
+            new THREE.MeshBasicMaterial({ map: meteorTex, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide })
+          );
+          mesh.position.set((Math.random() - 0.5) * 52, 15 + Math.random() * 10, -26 - Math.random() * 8);
+          mesh.rotation.z = Math.atan2(vy, vx);
+          var head = new THREE.Sprite(new THREE.SpriteMaterial({
+            map: softDot, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false
+          }));
+          head.scale.set(0.55, 0.55, 1);
+          head.position.set(len / 2, 0, 0);
+          mesh.add(head);
+          scene.add(mesh);
+          meteors.push({ mesh: mesh, head: head, vx: vx, vy: vy, age: 0, dur: 0.85 + Math.random() * 0.55 });
+        }
+
         /* ================= Bloom composer ================= */
         var composer = null;
         try {
           composer = new THREE.EffectComposer(renderer);
           composer.addPass(new THREE.RenderPass(scene, camera));
-          var bloom = new THREE.UnrealBloomPass(new THREE.Vector2(Math.ceil(window.innerWidth / 2), Math.ceil(window.innerHeight / 2)), 0.2, 0.45, 0.72);
+          var bloom = new THREE.UnrealBloomPass(new THREE.Vector2(Math.ceil(window.innerWidth / 2), Math.ceil(window.innerHeight / 2)), 0.3, 0.5, 0.72);
           composer.addPass(bloom);
           composer.addPass(new THREE.OutputPass());
         } catch (err) { composer = null; }
 
         /* ================= Camera orbit (drag / wheel / pinch) ================= */
-        var camTarget = new THREE.Vector3(0, 4.35, 0);
-        var yaw = 0.6, pitch = 0.17, radius = 14.5;
+        var camTarget = new THREE.Vector3(0, 3.85, 0);
+        var yaw = 0.6, pitch = 0.17, radius = 12.5;
         var yawT = yaw, pitchT = pitch, radiusT = radius;
         var lastInteract = performance.now();
         var hasInteracted = false;
         function fitRadius() {
           var a = window.innerWidth / window.innerHeight;
-          radiusT = a < 0.75 ? 20.5 : (a < 1.25 ? 16.5 : 14.5);
+          radiusT = a < 0.75 ? 18 : (a < 1.25 ? 14.5 : 12.5);
           if (!hasInteracted) radius = radiusT;
         }
         fitRadius();
         function clampCam() {
           pitchT = Math.min(1.0, Math.max(-0.1, pitchT));
-          radiusT = Math.min(30, Math.max(9, radiusT));
+          radiusT = Math.min(30, Math.max(7.5, radiusT));
         }
         var pointers = new Map();
         var pinchDist = 0;
@@ -1162,8 +1218,8 @@
           raycaster.setFromCamera(ndc, camera);
           var hits = raycaster.intersectObjects([starMesh, starBurst], false);
           if (hits.length) {
-            spawnBurst(new THREE.Vector3(0, 9.62, 0), 0xffd94d);
-            spawnBurst(new THREE.Vector3(0, 9.62, 0), 0xfff3d6);
+            spawnBurst(new THREE.Vector3(0, 8.24, 0), 0xffd94d);
+            spawnBurst(new THREE.Vector3(0, 8.24, 0), 0xfff3d6);
             showBlessing();
             return;
           }
@@ -1375,8 +1431,8 @@
           ["F", 1], ["F", 1], ["F", 1.5], ["F", 0.5], ["F", 1], ["E", 1], ["E", 1], ["E", 0.5], ["E", 0.5],
           ["G", 1], ["G", 1], ["F", 1], ["D", 1], ["C", 4]
         ];
-        var BEAT = 0.34;
-        var audioCtx = null, playing = false, musicTimer = null, noteIdx = 0, nextTime = 0;
+        var BEAT = 0.46;
+        var audioCtx = null, playing = false, musicTimer = null, noteIdx = 0, nextTime = 0, beatPos = 0;
         var musicBtn = document.getElementById("musicBtn");
         function bell(freq, when, dur) {
           var t = when;
@@ -1395,12 +1451,52 @@
             osc.start(t); osc.stop(t + Math.max(dur, 0.5) + 0.05);
           });
         }
+        /* original arrangement: bar-by-bar bass roots (C F G) + sleigh-bell jingle */
+        var BASS_BARS = [65.41, 65.41, 65.41, 65.41, 87.31, 87.31, 65.41, 98.0, 65.41, 65.41, 65.41, 65.41, 87.31, 87.31, 98.0, 65.41];
+        function bassNote(freq, when) {
+          var gain = audioCtx.createGain();
+          gain.gain.setValueAtTime(0.0001, when);
+          gain.gain.exponentialRampToValueAtTime(0.1, when + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, when + BEAT * 3.6);
+          gain.connect(audioCtx.destination);
+          var osc = audioCtx.createOscillator();
+          osc.type = "triangle";
+          osc.frequency.value = freq;
+          osc.connect(gain);
+          osc.start(when); osc.stop(when + BEAT * 3.8);
+          var osc2 = audioCtx.createOscillator();
+          osc2.type = "sine";
+          osc2.frequency.value = freq * 2;
+          var g2 = audioCtx.createGain();
+          g2.gain.value = 0.35;
+          osc2.connect(g2); g2.connect(gain);
+          osc2.start(when); osc2.stop(when + BEAT * 3.8);
+        }
+        function sleighJingle(when, strong) {
+          if (!sleighJingle.buffer) {
+            var len = Math.floor(audioCtx.sampleRate * 0.08);
+            sleighJingle.buffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+            var data = sleighJingle.buffer.getChannelData(0);
+            for (var i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+          }
+          var src = audioCtx.createBufferSource();
+          src.buffer = sleighJingle.buffer;
+          var bp = audioCtx.createBiquadFilter();
+          bp.type = "bandpass"; bp.frequency.value = 6800; bp.Q.value = 0.8;
+          var g = audioCtx.createGain();
+          g.gain.value = strong ? 0.15 : 0.07;
+          src.connect(bp); bp.connect(g); g.connect(audioCtx.destination);
+          src.start(when);
+        }
         function schedule() {
           if (!playing) return;
           while (nextTime < audioCtx.currentTime + 0.35) {
             var item = MELODY[noteIdx % MELODY.length];
+            if (beatPos % 4 === 0) bassNote(BASS_BARS[Math.floor(beatPos / 4) % 16], nextTime);
+            sleighJingle(nextTime, beatPos % 2 === 0);
             bell(NOTE[item[0]], nextTime, item[1] * BEAT);
             nextTime += item[1] * BEAT;
+            beatPos += item[1];
             noteIdx++;
           }
           musicTimer = setTimeout(schedule, 120);
@@ -1416,6 +1512,7 @@
           if (audioCtx.state === "suspended") audioCtx.resume();
           playing = true;
           noteIdx = 0;
+          beatPos = 0;
           nextTime = audioCtx.currentTime + 0.06;
           musicBtn.setAttribute("aria-pressed", "true");
           schedule();
@@ -1457,7 +1554,7 @@
             /* star pulse + slow sway (hidden while particles form the heart) */
             var pulse = reduced ? 1 : 1 + 0.06 * Math.sin(t * 2.2);
             starBurst.scale.set(4.2 * pulse, 4.2 * pulse, 1);
-            starBurst.material.opacity = 0.19 + 0.05 * Math.sin(t * 2.2);
+            starBurst.material.opacity = 0.25 + 0.06 * Math.sin(t * 2.2);
             starMesh.rotation.y = Math.sin(t * 0.4) * 0.25;
             var starVis = heartProgress < 0.5;
             starMesh.visible = starVis;
@@ -1471,7 +1568,7 @@
             var k = 1 - Math.exp(-dt * 7);
             yaw += (yawT - yaw) * k;
             pitch += (pitchT - pitch) * k;
-            radius += (radiusT - radius) * k;
+            radius += (radiusT - radius) * (1 - Math.exp(-dt * 11));
             camera.position.set(
               camTarget.x + radius * Math.cos(pitch) * Math.sin(yaw),
               camTarget.y + radius * Math.sin(pitch),
@@ -1501,6 +1598,32 @@
               }
               b.pts.geometry.attributes.position.needsUpdate = true;
               b.pts.material.opacity = Math.min(1, b.life * 1.4);
+            }
+
+            /* shooting stars */
+            if (!reduced) {
+              if (t > nextMeteorAt) {
+                spawnMeteor();
+                nextMeteorAt = t + 2.2 + Math.random() * 5.5;
+              }
+              for (var mi = meteors.length - 1; mi >= 0; mi--) {
+                var mo = meteors[mi];
+                mo.age += dt;
+                var mp = mo.age / mo.dur;
+                if (mp >= 1) {
+                  scene.remove(mo.mesh);
+                  mo.mesh.geometry.dispose();
+                  mo.mesh.material.dispose();
+                  mo.head.material.dispose();
+                  meteors.splice(mi, 1);
+                  continue;
+                }
+                mo.mesh.position.x += mo.vx * dt;
+                mo.mesh.position.y += mo.vy * dt;
+                var moOp = Math.sin(mp * Math.PI) * 0.95;
+                mo.mesh.material.opacity = moOp;
+                mo.head.material.opacity = moOp;
+              }
             }
 
             if (composer) composer.render();
